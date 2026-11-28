@@ -41,7 +41,8 @@ typedef struct {
     uint32_t len, w;             /* allocated length, write index */
 } rv_line;
 
-#define RV_MEM 21600u
+#define RV_MEM 21232u            /* (the lines' 21231, rounded: build 37 -- 21600 before, the slack for USB's eight
+                                  * channels; rv_init checks it: rv.ok) */
 static int16_t rv_mem[RV_MEM] POOL;
 static struct {
     rv_line pre, dif[4], tank[8];

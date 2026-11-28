@@ -34,7 +34,8 @@ fixed point.
 - **Output**: returns, equaliser, insert, and SPACE, a reverb with 6 spaces.
 - **25 recipes**: archetypes, not presets. **HOME draws a new patch** from any recipe, **SHIFT + HOME**
   from the one named on screen — new connections, new settings and new motion for the whole mixer, different every time but always
-  in the recipe's direction. Every patch drawn sounds at once, and moves. Each start is a new patch too.
+  in the recipe's direction. Every patch drawn sounds at once, and moves. The FM-1 starts silent
+  (every channel and the output muted, OUT MUTED on screen): press HOME to draw a patch and start playing.
 - **Each channel has 2 LFOs and 4 modulation slots** (Tonitor's matrix), so its parameters move by
   themselves.
 - 64 sessions, MIDI CCs, USB audio (output, or 6 channels).
@@ -261,7 +262,8 @@ As on Tonitor: **HOME** draws a new patch from any recipe, so each press can be 
 from the recipe named in main view. That is the playing patch's recipe, or another: **PRESETS** turns through
 them from it, the name changing in place. Lilliput starts with a patch drawn from any recipe and a tempo drawn
 between 70 and 150 BPM, otherwise each time, with COMPRESSOR on at 85 % and its RELEASE an eighth note at that
-tempo; a session loaded names its patch's recipe. A recipe is an archetype, not a preset: a kind of no-input sound, each with its own way of connecting
+tempo — and silent (build 38): every channel and the output muted, OUT MUTED on screen, until **HOME** draws a
+patch that plays; a session loaded names its patch's recipe. A recipe is an archetype, not a preset: a kind of no-input sound, each with its own way of connecting
 channels, its own register, filters, tubes, op-amps, noises, effects and space — and its own **motion**, LFOs on
 parameters that make its character, drawn anew for each channel. Every draw comes out otherwise, in the
 recipe's direction:
@@ -558,13 +560,14 @@ and compressor as they are.
 
 **SAVE** held saves the whole
 mixer as a session (64 of them); **SHIFT + SAVE** opens the sessions. A session keeps every parameter,
-channel chosen, patch's name and family, its 16 snapshots and its gesture loop.
+channel chosen, patch's name and family, its 16 snapshots and its gesture loop. A session with snapshots opens on
+its first (the lowest-numbered stored, snapshot 1 when there is one); a session with none opens as it was saved.
 
 ## Global setup and MIDI
 
 **SHIFT + SAVE** held 0.8 s opens GLOBAL SETUP: **MIDI** (each channel's IN and OUT channel, AUTO for chosen
-channel, CC in and out on or off, USB and TRS ports), **AUDIO** (USB audio: STEREO, output, or CHANNELS,
-6 channels each mono). A channel answers to and sends
+channel, CC in and out on or off, USB and TRS ports), **AUDIO** (USB audio: STEREO, output, or CHANS,
+8 channels: the 6 mixer channels each mono, then the DRUMS L R). A channel answers to and sends
 these CCs: **7** LEVEL, **10** PAN, **16** GAIN, **17** FREQ, **18** LIMIT, **19** SEND 1, **74** MID, **91**
 SEND 2, **92** NOISE.
 

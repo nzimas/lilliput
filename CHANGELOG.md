@@ -1,5 +1,18 @@
 # Changelog
 
+## Build 38 (2026-11-28)
+
+- The FM-1 starts silent: every channel and the output muted (the screen says OUT MUTED), nothing at the jacks or on
+  USB. HOME draws a patch and it plays. Before, a patch drawn at start sounded at once.
+
+## Build 37 (2026-11-28)
+
+- USB AUDIO's CHANS (was CHANNELS, too long beside the rest) sends 8 channels: the 6 mixer channels, each mono, then
+  the DRUMS L R. Before, the drums were not sent in it at all (STEREO always had them, in the output's mix). The host
+  sees a new device (8 inputs); a host that kept the 6-channel one drops it.
+- A session with snapshots opens on its first: the lowest-numbered stored one (snapshot 1 when there is one) is
+  recalled with it. A session with none opens as it was saved. Before, none was recalled.
+
 ## Build 36 (2026-11-18)
 
 - BREAK by each lane's own meter. A lane's bar is now its cycle (its own length: 5, 7, 12, 13 … steps), cut in beats

@@ -545,9 +545,10 @@ static void drm_from16(drm_par_t *d)
     d->l[DV_PERC].div = DV_16;
     d->l[DV_PERC].prob = 100;
 }
+static lil_par_t par_tmp;                       /* (a session's parameters, read in; bench.c's too: never both at
+                                                 * once -- build 37, for USB's eight channels' room in the pool) */
 static int ses_load(uint32_t num)
 {
-    static lil_par_t q;
     ses_head_t h;
     ses_glob_t g;
     ses_perf_t pf;
@@ -566,8 +567,8 @@ static int ses_load(uint32_t num)
             return SES_FAIL;
         psz = h.par_size;                        /* (build 5's and before: without the RHYTHM, shorter) */
         ses_in(&g, sizeof g);
-        ses_in(&q, psz);
-        par_tail(&q, psz);
+        ses_in(&par_tmp, psz);
+        par_tail(&par_tmp, psz);
         ses_in(&pf, sizeof pf);
         if (pf.gn > GEV_MAX)
             return SES_FAIL;
@@ -633,7 +634,7 @@ static int ses_load(uint32_t num)
     ui.fam = (uint8_t)(g.rsv[0] < NFAM ? g.rsv[0] : 0u);
     ui.recipe = ui.fam;                          /* (named: SHIFT + HOME draws from it) */
     for (i = 0; i < NCH; i++)
-        mod_check(&q.ch[i].mod);
+        mod_check(&par_tmp.ch[i].mod);
     for (i = 0; i < NSNAP; i++)
         if (pf.snap_used >> i & 1u) {
             uint32_t c;
@@ -648,7 +649,7 @@ static int ses_load(uint32_t num)
         ses_gl_split(pf.gn, pf.glen);
     else
         ses_gl_take();
-    patch_set(&q, g.patch);
+    patch_set(&par_tmp, g.patch);
     if (pf.dsz == sizeof(drm16_t)) {             /* (build 16's three voices: the fourth, PERC, drawn and resting) */
         drm_from16(&ses_drm);
         pf.dsz = (uint16_t)sizeof ses_drm;
@@ -670,6 +671,12 @@ static int ses_load(uint32_t num)
         cmp_coef();
     }
     (void)ns;
+    for (i = 0; i < NSNAP; i++)                  /* (build 37) a session with snapshots opens on its first: the
+                                                  * lowest stored, recalled (none: the machine as saved) */
+        if (snap_has(i)) {
+            snap_recall(i);
+            break;
+        }
     ses.current = (uint16_t)num;
     return SES_OK;
 }

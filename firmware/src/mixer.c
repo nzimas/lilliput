@@ -1613,10 +1613,17 @@ static FAST void out_stage(void)
          * stage, and in time with the output (before build 9 they came a block ahead of it) */
         const int32_t (*uc)[CTL] = usb_prev;
         uint32_t c;
-        if (uc)
-            for (i = 0; i < CTL; i++)
-                for (c = 0; c < NCH && c + 2u < UAC_NBLK; c++)
-                    usb_blk[UAC_NBLK * i + 2u + c] = ceiling(uc[c][i]);
+        if (uc && uac_nch > 2u)                  /* (build 37, CHANS: channels 1 .. 6 from the block's first, then
+                                                  * the DRUMS L R, this block's as the output's; STEREO: the
+                                                  * output, below) */
+            for (i = 0; i < CTL; i++) {
+                for (c = 0; c < NCH && c < UAC_NBLK; c++)
+                    usb_blk[UAC_NBLK * i + c] = ceiling(uc[c][i]);
+                if (NCH + 2u <= UAC_NBLK) {
+                    usb_blk[UAC_NBLK * i + NCH] = ceiling(drm_l[i]);
+                    usb_blk[UAC_NBLK * i + NCH + 1u] = ceiling(drm_r[i]);
+                }
+            }
     }
 #endif
 }
@@ -1923,8 +1930,10 @@ static FAST void mix_block(int32_t *out)
     for (i = 0; i < CTL; i++) {
         int32_t l = oout_l[i], r = oout_r[i];
 #if defined(FELUCCA_UAC) && FELUCCA_UAC
-        usb_blk[UAC_NBLK * i] = ceiling(l);
-        usb_blk[UAC_NBLK * i + 1u] = ceiling(r);
+        if (uac_nch <= 2u) {                     /* (STEREO; CHANS has the block's first two: out_stage) */
+            usb_blk[UAC_NBLK * i] = ceiling(l);
+            usb_blk[UAC_NBLK * i + 1u] = ceiling(r);
+        }
 #endif
         out_mute_g += dm;
         l = mulq15(l, out_mute_g);

@@ -2269,7 +2269,13 @@ static void ui_init(void)
         q.rhy.bpm = (uint16_t)(70u + next_seed() % 81u);
         ui.fam = (uint8_t)f;
         ui.recipe = (uint8_t)f;
-        patch_set(&q, FAM[f].name);
+        for (f = 0; f < NCH; f++)                /* (build 38: silent at start -- every channel muted, the patch
+                                                  * behind them, and the output (OUT MUTED, shown): HOME draws one
+                                                  * that plays, its output on) */
+            q.ch[f].mute = 1;
+        q.out.mute = 1;
+        patch_set(&q, FAM[ui.fam].name);
+        trim.on = 0;                             /* (nothing to trim: no level moved for a silence) */
     }
     drm_init(next_seed());                       /* the DRUMS: a kit and a rhythm drawn, stopped */
     cmp.amount = 85;                             /* the COMPRESSOR on, 85 % (build 24), its RELEASE from the tempo */

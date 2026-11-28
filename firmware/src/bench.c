@@ -15,7 +15,7 @@
 #define BN_N 256u
 enum { BV_BARE, BV_NOISE, BV_FOLD, BV_SAT, BV_EQ, BV_PEAK, BV_LIMSLOW, BV_ALL, BV_N };
 static int32_t bn_sig[BN_N];
-static lil_par_t bn_keep POOL;
+#define bn_keep par_tmp                 /* (lses.c's: the patch as it was, while a 0x60 runs) */
 /* the RAM code, reached from the flash through pointers (far calls) */
 static int32_t (*volatile bn_fx)(uint32_t, int32_t) = fx_tick;
 static int32_t (*volatile bn_ch)(uint32_t, int32_t) = ch_tick;
@@ -202,12 +202,12 @@ static void bench_costs(void)
 
 static void bench_patch(uint32_t seed, int fam, uint32_t secs)
 {
-    static lil_par_t q POOL;
-    uint32_t f = patch_draw(&q, seed, fam);
-    q.rhy.on = 0;
-    q.out.mute = 1;                              /* (measured, not heard) */
+    lil_par_t *q = &par_tmp;                     /* (lses.c's) */
+    uint32_t f = patch_draw(q, seed, fam);
+    q->rhy.on = 0;
+    q->out.mute = 1;                              /* (measured, not heard) */
     ui.fam = ui.recipe = (uint8_t)f;
-    patch_set(&q, FAM[f].name);
+    patch_set(q, FAM[f].name);
     bnp.fam = (uint8_t)f;
     bnp.until = fm1_ms + 1000u * (secs ? secs : 3u);
     bn_lsum = bn_lpk = bn_ln = 0;

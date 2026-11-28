@@ -21,8 +21,9 @@
 #define FELUCCA_OTA_DRYRUN 0
 #define FELUCCA_CDC 0
 #define FELUCCA_UAC 1            /* USB audio out to the host (usb.c) */
-#define UAC_NBLK 8u              /* (USB audio's block: the output L R, then channels 1 .. 6 mono) */
-#define UAC_NMAX 6u
+#define UAC_NBLK 8u              /* (USB audio's block: the output L R -- or, CHANS, channels 1 .. 6 mono, then the
+                                  * DRUMS L R: mixer.c's out_stage) */
+#define UAC_NMAX 8u              /* (build 37: was 6, the channels alone -- the DRUMS were not sent) */
 #define FELUCCA_UAC_48K 1
 #define HALF_FRAMES 256u         /* an I2S half buffer: 5.8 ms */
 #define FM1_CORE1 1              /* CPU1 runs the output stage (hal/fm1_multicore.h; after BIGORNA and Melodee) */

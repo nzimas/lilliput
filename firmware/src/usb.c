@@ -338,7 +338,8 @@ static void uac_desc_patch(void)
     uint32_t i, mp = UA_MAXF * 2u * uac_nch;
     memcpy(dev_rt, DEV_DESC, sizeof dev_rt);
     memcpy(cfg_rt, CFG_DESC, sizeof cfg_rt);
-    dev_rt[12] = (uint8_t)(dev_rt[12] + (uac_nch > 2u ? 0x04u : 0u));
+    dev_rt[12] = (uint8_t)(dev_rt[12] + (uac_nch > 6u ? 0x08u : uac_nch > 2u ? 0x04u : 0u));   /* (+0.08 eight:
+                                                 * a host that kept six must not take it for them) */
     for (i = 0; i + 1u < sizeof cfg_rt && cfg_rt[i]; i += cfg_rt[i]) {
         uint8_t *x = &cfg_rt[i];
         if (x[0] == 12u && x[1] == 0x24u && x[2] == 2u)                  /* the input terminal */
@@ -356,7 +357,8 @@ static void uac_desc_patch(void)
 static void uac_set_nch(uint32_t n)
 {
     uac_nch = (uint8_t)(n > 2u && UAC_NMAX > 2u ? UAC_NMAX : 2u);
-    uac_src = (uint8_t)(uac_nch > 2u ? 2u : 0u);
+    uac_src = (uint8_t)(uac_nch > 2u && UAC_NBLK >= UAC_NMAX + 2u ? 2u : 0u);   /* (LILLIPUT: the block is the
+                                                 * output's or the tracks', from its first: mixer.c) */
     uac_desc_patch();
 }
 #endif

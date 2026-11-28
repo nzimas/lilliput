@@ -10,7 +10,7 @@
  *          RECEIVE    CC                                        ON / OFF
  *          SEND       CC                                        ON / OFF
  *          PORTS      USB IN, TRS IN (the 3.5 mm MIDI IN jack)  ON / OFF
- *   AUDIO  USB                                                   STEREO (the output) / CHANNELS (the six, each mono)
+ *   AUDIO  USB                                                   STEREO (the output) / CHANS (the six, each mono, then the DRUMS L R)
  *
  * A channel answers to, and sends, these CCs on its channels: 7 LEVEL, 10 PAN, 16 GAIN, 17 FREQ, 18 LIMIT, 19 SEND 1,
  * 74 MIDDLE (peak gain or width), 91 SEND 2, 92 NOISE. */
@@ -103,7 +103,7 @@ static uint8_t *set_ptr(const set_row_t *r) { return (uint8_t *)&mcfg + r->off; 
 static void set_text(const set_row_t *r, int32_t v, char *b)
 {
     if (r->kind == SK_USBA)
-        str_cpy(b, v ? "CHANNELS" : "STEREO", 10);
+        str_cpy(b, v ? "CHANS" : "STEREO", 10);
     else if (r->kind == SK_ONOFF)
         str_cpy(b, v ? "ON" : "OFF", 4);
     else if (!v)

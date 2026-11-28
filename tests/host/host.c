@@ -102,7 +102,7 @@ static int audio_worker_join(void)
 }
 static void audio_worker_check(void) {}
 static struct { uint8_t config, suspended, up; } usb;
-#define UAC_NMAX 6u
+#define UAC_NMAX 8u
 static uint32_t uac_nch = 2;
 static void usb_reconnect(uint32_t n) { uac_nch = n; }
 static uint32_t host_mout[256], host_mout_n;
@@ -1045,6 +1045,13 @@ static int cmd_screens(const char *dir)
     SHOT("00_splash");
     fresh_mixer();
     ui_init();
+    {   /* (build 38: the start is silent -- the screens show its patch playing, as it did before) */
+        uint32_t c;
+        for (c = 0; c < NCH; c++)
+            par.ch[c].mute = 0;
+        par.out.mute = 0;
+        trim_start();
+    }
     run_ms(1500);
     SHOT("01_main");
     turn(EN_K3, 2);
@@ -1239,7 +1246,16 @@ static int cmd_flows(void)
     EXPECT(ui.fam < NFAM && str_eq(ui.patch, FAM[ui.fam].name) && ui.recipe == ui.fam,
            "the start: a patch drawn from any recipe, named after it");
     EXPECT(par.rhy.bpm > 90 && par.rhy.bpm < 300, "the start's tempo: drawn, 91 .. 299 BPM");
-    EXPECT(out_meter > 300, "the start sounds");
+    {
+        uint32_t c, m = 0;
+        for (c = 0; c < NCH; c++)
+            m += par.ch[c].mute != 0;
+        EXPECT(m == NCH && par.out.mute && out_mute_g == 0, "the start is silent: every channel and the output muted (build 38)");
+        EXPECT(str_eq(ui.patch, FAM[ui.fam].name), "the start: named after its recipe still");
+    }
+    press_btn(B_HOME);
+    run_ms(3600);
+    EXPECT(out_meter > 300 && !par.out.mute, "HOME: a new patch, sounding, the output on");
     /* channels and pages */
     press_btn(LAYER_BTN[3]);
     EXPECT(ui.sel == 3 && ui.page == PG_MAIN, "a channel's button chooses it");
@@ -1727,8 +1743,11 @@ static int cmd_flows(void)
     EXPECT(ui.page == PG_SES && ui.ses_ix == 1, "SHIFT + SAVE: the SESSIONS page");
     press_btn(B_SAVE);
     run_ms(100);
-    {   /* (the trim may move the main level after loading: the rest as saved) */
-        lil_par_t a = before, b = par;
+    EXPECT(snap_cur == 2 && !memcmp(&par, &snap[2], sizeof par),
+           "a session with snapshots opens on its first (build 37: the lowest stored, here 3)");
+    {   /* (the trim may move the main level after loading: the rest as saved) -- the session as read, before its
+         * first snapshot was recalled over it */
+        lil_par_t a = before, b = par_tmp;
         a.out.level = b.out.level = 0;
         if (memcmp(&a, &b, sizeof a)) {
             uint32_t i;
@@ -1774,6 +1793,7 @@ static int cmd_flows(void)
     {
         uint16_t src0 = (uint16_t)par.ch[0].src;
         uint32_t st0, inc0;
+        uint16_t snap_su, snap_sd;
         drm_par_t keep;
         tap_key(KEY_DRM);
         EXPECT(ui.page == PG_DRUM && !drm.on, "the DRUMS' key, short: their page, nothing playing yet");
@@ -1878,7 +1898,10 @@ static int cmd_flows(void)
             static drm_par_t kd;
             uint32_t w, v, b, bad_in = 0, bad_dn = 0, dn = 0, on0[NDV];
             uint8_t last[NDV];
+            uint16_t bpm0 = par.rhy.bpm;
             kd = drm;
+            par.rhy.bpm = 120;                   /* (the runs below count downbeats at 120: the session loaded above
+                                                  * opens on its snapshot's tempo -- build 37) */
             for (v = 0; v < NDV; v++)
                 dl_set(v, PR[v], 100);
             drm.vary = 0;
@@ -1928,6 +1951,7 @@ static int cmd_flows(void)
                    "the kick's 7 heard as 2 + 2 + 3");
             EXPECT(brk_m[DV_HAT].nb == 4u && brk_m[DV_PERC].nb == 4u, "16 steps in four beats, 12 in four of three");
             drm = kd;
+            par.rhy.bpm = bpm0;
         }
         drm.mute = 2;                            /* (the SNARE muted, to be saved) */
         tap_key(KEY_DRM);
@@ -1936,6 +1960,10 @@ static int cmd_flows(void)
         EXPECT(par.ch[0].src == 1, "white key 2 off the DRUMS' pages: the channel's input again");
         par.ch[0].src = (int16_t)src0;
         /* kept with a session */
+        snap_su = snap_used;                     /* (build 37: a session with none of its snapshots, so it opens as
+                                                  * saved -- one with them opens on its first) */
+        snap_sd = snap_dused;
+        snap_used = snap_dused = 0;
         keep = drm;
         cmp.amount = 60;
         cmp.ratio = 4;
@@ -1946,6 +1974,9 @@ static int cmd_flows(void)
         drm.style = (uint8_t)((drm.style + 1u) % DS_N);
         EXPECT(ses_load(14) == SES_OK && !memcmp(&keep, &drm, sizeof drm), "and loaded back: the drums as saved");
         EXPECT(cmp.amount == 60 && cmp.ratio == 4 && cmpk.on && (drm.mute & 2u), "the COMPRESSOR and the mutes too");
+        EXPECT(snap_cur == -1, "a session with no snapshots: as saved, none recalled");
+        snap_used = snap_su;
+        snap_dused = snap_sd;
         cmp.amount = 0;
         cmp_coef();
         drm.mute = 0;

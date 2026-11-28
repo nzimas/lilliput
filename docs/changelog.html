@@ -45,6 +45,15 @@
   <div class="content">
     <main>
 <h1 id="changelog">Changelog</h1>
+<h2 id="build-38-2026-11-28">Build 38 (2026-11-28)</h2>
+<ul>
+<li>The FM-1 starts silent: every channel and the output muted (the screen says OUT MUTED), nothing at the jacks or on USB. HOME draws a patch and it plays. Before, a patch drawn at start sounded at once.</li>
+</ul>
+<h2 id="build-37-2026-11-28">Build 37 (2026-11-28)</h2>
+<ul>
+<li>USB AUDIO's CHANS (was CHANNELS, too long beside the rest) sends 8 channels: the 6 mixer channels, each mono, then the DRUMS L R. Before, the drums were not sent in it at all (STEREO always had them, in the output's mix). The host sees a new device (8 inputs); a host that kept the 6-channel one drops it.</li>
+<li>A session with snapshots opens on its first: the lowest-numbered stored one (snapshot 1 when there is one) is recalled with it. A session with none opens as it was saved. Before, none was recalled.</li>
+</ul>
 <h2 id="build-36-2026-11-18">Build 36 (2026-11-18)</h2>
 <ul>
 <li>BREAK by each lane's own meter. A lane's bar is now its cycle (its own length: 5, 7, 12, 13 … steps), cut in beats found in it: a cycle of whole beats in even beats (of a beat, or of the size its onsets plainly keep: a 12-step lane pulsing in threes); any other in groups near a beat long where its accents and onsets fall (an aksak 7 as 2 + 2 + 3). Each lane goes into the break on its own next beat (HALF TIME, MIRROR: its next half cycle); fills land on its own downbeat; HALF TIME, MIRROR, TUMBLE, INTERLOCK, SCATTER, GHOSTS, STUTTER work in its beats and halves; held long, the break goes round in the lane's cycle (it went round in 32 steps). Before, every lane was cut in 4/4 bars of four beats: on a polymeter a break came in off the lane's beat and ran on as if in 4/4.</li>
